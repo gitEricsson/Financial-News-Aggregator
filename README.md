@@ -24,20 +24,21 @@ A production-grade web scraping system that automatically extracts financial new
 
 ## 🛠️ Technology Stack
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| **HTTP Requests** | `requests` | Fetch webpages with proxy support, timeout handling |
-| **HTML Parsing** | `BeautifulSoup` | DOM navigation and CSS selector-based extraction |
-| **Data Processing** | `pandas` | Wikipedia table parsing, CSV management |
-| **Proxy Infrastructure** | SmartProxy (gate.smartproxy.com) | IP rotation, geo-blocking bypass |
-| **Date Processing** | `datetime`, `re` | Relative date parsing, multi-language support |
-| **Language** | Python 3.7+ | Core implementation language |
+| Layer                    | Technology                       | Purpose                                             |
+| ------------------------ | -------------------------------- | --------------------------------------------------- |
+| **HTTP Requests**        | `requests`                       | Fetch webpages with proxy support, timeout handling |
+| **HTML Parsing**         | `BeautifulSoup`                  | DOM navigation and CSS selector-based extraction    |
+| **Data Processing**      | `pandas`                         | Wikipedia table parsing, CSV management             |
+| **Proxy Infrastructure** | SmartProxy (gate.smartproxy.com) | IP rotation, geo-blocking bypass                    |
+| **Date Processing**      | `datetime`, `re`                 | Relative date parsing, multi-language support       |
+| **Language**             | Python 3.7+                      | Core implementation language                        |
 
 ---
 
 ## 📋 Installation
 
 ### Prerequisites
+
 - Python 3.7+
 - pip or conda
 - Active proxy service account (SmartProxy recommended)
@@ -59,6 +60,7 @@ pip install -r requirements.txt
 ```
 
 ### Dependencies
+
 ```
 pandas>=1.3.0
 requests>=2.26.0
@@ -66,6 +68,7 @@ beautifulsoup4>=4.9.3
 ```
 
 Install via:
+
 ```bash
 pip install pandas requests beautifulsoup4
 ```
@@ -183,16 +186,16 @@ title,link,date,original_date,source,snippet,full_text,ticker
 
 ### Column Descriptions
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `title` | string | Article headline |
-| `link` | string | URL to original article |
-| `date` | YYYY-MM-DD | Parsed publication date |
-| `original_date` | string | Raw date from source ("2 days ago", etc.) |
-| `source` | string | News outlet (Yahoo Finance, Reuters, etc.) |
-| `snippet` | string | Article preview/summary |
-| `full_text` | string | Complete article body (if available) |
-| `ticker` | string | S&P 500 symbol |
+| Column          | Type       | Description                                |
+| --------------- | ---------- | ------------------------------------------ |
+| `title`         | string     | Article headline                           |
+| `link`          | string     | URL to original article                    |
+| `date`          | YYYY-MM-DD | Parsed publication date                    |
+| `original_date` | string     | Raw date from source ("2 days ago", etc.)  |
+| `source`        | string     | News outlet (Yahoo Finance, Reuters, etc.) |
+| `snippet`       | string     | Article preview/summary                    |
+| `full_text`     | string     | Complete article body (if available)       |
+| `ticker`        | string     | S&P 500 symbol                             |
 
 ### Data Quality
 
@@ -265,16 +268,16 @@ title,link,date,original_date,source,snippet,full_text,ticker
 
 ### Key Functions
 
-| Function | Purpose |
-|----------|---------|
-| `generate_proxy_list()` | Creates proxy URLs from credentials |
-| `validate_proxy(proxy)` | Tests proxy with GET request |
-| `get_working_proxies(proxy_list)` | Filters valid proxies |
-| `parse_relative_date(date_str)` | Converts "2 days ago" → "2025-02-21" |
-| `scrape_google_news(query, dates)` | Searches Google News with date range |
-| `scrape_yahoo_article(url)` | Extracts full text from Yahoo Finance |
-| `scrape_google_news_in_chunks()` | Bypasses 30-page limit with chunking |
-| `scrape_multiple_tickers()` | Main orchestration function |
+| Function                           | Purpose                               |
+| ---------------------------------- | ------------------------------------- |
+| `generate_proxy_list()`            | Creates proxy URLs from credentials   |
+| `validate_proxy(proxy)`            | Tests proxy with GET request          |
+| `get_working_proxies(proxy_list)`  | Filters valid proxies                 |
+| `parse_relative_date(date_str)`    | Converts "2 days ago" → "2025-02-21"  |
+| `scrape_google_news(query, dates)` | Searches Google News with date range  |
+| `scrape_yahoo_article(url)`        | Extracts full text from Yahoo Finance |
+| `scrape_google_news_in_chunks()`   | Bypasses 30-page limit with chunking  |
+| `scrape_multiple_tickers()`        | Main orchestration function           |
 
 ---
 
@@ -283,6 +286,7 @@ title,link,date,original_date,source,snippet,full_text,ticker
 ### HTTP 429 (Too Many Requests)
 
 **Automatic Handling:**
+
 1. Detect 429 status code
 2. Rotate to next proxy in pool
 3. Wait 5 seconds
@@ -302,6 +306,7 @@ for attempt in range(retries):
 ### Missing HTML Elements
 
 **Default to "N/A":**
+
 ```python
 title = link_element.find('div', attrs={'role': 'heading'})
 title = title.text if title else "N/A"  # Safe extraction
@@ -310,6 +315,7 @@ title = title.text if title else "N/A"  # Safe extraction
 ### Date Parsing Failures
 
 **Multi-Language Fallback:**
+
 ```python
 def parse_relative_date(date_str):
     # Try multiple parsing strategies
@@ -325,11 +331,13 @@ def parse_relative_date(date_str):
 ## ⚡ Performance Characteristics
 
 ### Expected Runtime
+
 - **Per Ticker**: ~5-10 minutes (depending on result volume)
 - **All 450 Tickers**: ~37-75 hours (continuous)
 - **With Interruptions**: Resumes from last ticker
 
 ### Resource Usage
+
 - **Memory**: ~500MB-1GB (DataFrame in progress)
 - **Disk**: ~2-5GB (CSV output for 130K articles)
 - **Network**: High bandwidth (proxy service charges apply)
@@ -338,6 +346,7 @@ def parse_relative_date(date_str):
 ### Optimization Tips
 
 1. **Parallel Processing** (future enhancement):
+
    ```python
    # Use ThreadPoolExecutor for multiple tickers
    from concurrent.futures import ThreadPoolExecutor
@@ -346,6 +355,7 @@ def parse_relative_date(date_str):
    ```
 
 2. **Reduce Date Range**:
+
    ```python
    # Scrape 1 year instead of 5
    start_date = "2024-01-01"
@@ -362,18 +372,21 @@ def parse_relative_date(date_str):
 ## 🔒 Security & Ethical Considerations
 
 ### Rate Limiting
+
 - Respects website rate limits (2-5 second delays)
 - Rotates proxies on 429 errors
 - Random user agents (3 variations)
 - 30-page limit bypass via date chunking (respects intent)
 
 ### Terms of Service
+
 - Use responsibly and check each website's `robots.txt`
 - Respect `Crawl-delay` directives
 - Consider using official APIs where available
 - Attribution: Always credit original sources
 
 ### Proxy Usage
+
 - Cost: Proxy service charges per GB
 - Bandwidth: ~500MB-1GB for full S&P 500 scrape
 - Estimated Cost: $5-50 depending on provider
@@ -385,6 +398,7 @@ def parse_relative_date(date_str):
 ### Issue: No articles found
 
 **Solution:**
+
 - Check proxy connectivity: `python -c "from scraper import validate_proxy; validate_proxy('http://...')"`
 - Verify date format: Must be `YYYY-MM-DD`
 - Check ticker symbols: Must be exact S&P 500 symbols
@@ -392,6 +406,7 @@ def parse_relative_date(date_str):
 ### Issue: "Too Many Requests" errors persist
 
 **Solution:**
+
 - Increase delay: `time.sleep(10)` instead of `5`
 - Use fewer proxies temporarily
 - Reduce pages per chunk: `num_pages=10`
@@ -400,6 +415,7 @@ def parse_relative_date(date_str):
 ### Issue: Yahoo Finance articles not scraping
 
 **Solution:**
+
 - Yahoo Finance blocks aggressive scraping; consider rate limiting
 - Use a fresh proxy pool
 - Check if article was moved/deleted
@@ -407,6 +423,7 @@ def parse_relative_date(date_str):
 ### Issue: Out of memory
 
 **Solution:**
+
 - Process in smaller ticker batches:
   ```python
   batch_size = 50
@@ -471,18 +488,18 @@ df.groupby('ticker')['sentiment'].mean().sort_values(ascending=False)
 
 ## 📝 Project Statistics
 
-| Metric | Value |
-|--------|-------|
-| **Total Tickers** | 500 (S&P 500) |
-| **Target Tickers** | 450+ (after QC filter) |
-| **Date Range** | 5 years (2020-2025) |
-| **Estimated Articles** | 130,000+ |
-| **Date Chunks** | ~60 per ticker (30-day chunks) |
-| **Pages Per Chunk** | 30 (~300 results) |
-| **Estimated Requests** | 810,000+ |
-| **Processing Time** | 40-80 hours (continuous) |
-| **Output Size** | 2-5 GB |
-| **Languages Supported** | English, Spanish, Portuguese |
+| Metric                  | Value                          |
+| ----------------------- | ------------------------------ |
+| **Total Tickers**       | 500 (S&P 500)                  |
+| **Target Tickers**      | 450+ (after QC filter)         |
+| **Date Range**          | 5 years (2020-2025)            |
+| **Estimated Articles**  | 130,000+                       |
+| **Date Chunks**         | ~60 per ticker (30-day chunks) |
+| **Pages Per Chunk**     | 30 (~300 results)              |
+| **Estimated Requests**  | 810,000+                       |
+| **Processing Time**     | 40-80 hours (continuous)       |
+| **Output Size**         | 2-5 GB                         |
+| **Languages Supported** | English, Spanish, Portuguese   |
 
 ---
 
@@ -518,7 +535,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👤 Author
 
-**Eric S.**  
+**Ericsson Raphael || Gozie Ibekwe**  
 Financial Data Engineering | Web Scraping | Quantitative Finance
 
 ---
@@ -526,6 +543,7 @@ Financial Data Engineering | Web Scraping | Quantitative Finance
 ## 📞 Support
 
 For issues, questions, or suggestions:
+
 - Open an issue on GitHub
 - Check existing issues for solutions
 - Review troubleshooting section above
@@ -542,5 +560,5 @@ For issues, questions, or suggestions:
 ---
 
 **Last Updated**: February 23, 2026  
-**Version**: 1.0.0  
+**Version**: 1.5.0  
 **Status**: Production Ready
